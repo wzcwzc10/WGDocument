@@ -1,0 +1,115 @@
+spring:
+  application:
+    name: WGDocument
+  # 数据库连接池
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/mydocument?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: TODO: 填写你的 MySQL 用户名
+    password: TODO: 填写你的 MySQL 密码
+
+  # 文件上传
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 300MB    # 单个文件最大 300MB
+      max-request-size: 300MB # 整个请求最大 300MB
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  
+  # HTTP 编码配置
+  # Spring AI 配置
+  ai:
+    dashscope:
+      api-key: TODO: 填写你的阿里云 DashScope API Key
+      chat:
+        options:
+          model: qwen-plus
+          timeout: 30000 # 设置30秒超时
+          temperature: 0.7
+          max-tokens: 1024
+
+    # PGVector 配置
+    vectorstore:
+      pgvector:
+        index-type: hnsw
+        initialize-schema: true # 让Spring AI自动创建所需表和扩展
+
+# PGVector 数据源
+pgvector:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/wgd
+    username: TODO: 填写你的 PostgreSQL 用户名
+    password: TODO: 填写你的 PostgreSQL 密码
+
+# RustFS 文件存储配置
+rustfs:
+  endpoint: TODO: 填写 RustFS 服务地址
+  access-key: TODO: 填写 RustFS Access Key
+  secret-key: TODO: 填写 RustFS Secret Key
+  bucket-name: TODO: 填写存储桶名称
+
+server:
+  port: 8080
+  servlet:
+    session:
+      timeout: 1800s
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  tomcat:
+    uri-encoding: UTF-8
+
+# MyBatisX 自动命名类似映射的冲突解决
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: false
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: fun.wgfun.wgdocument.model.entity
+
+# 接口文档配置
+# SpringBoot 3.x 版本配置
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    persistAuthorization: true
+
+# Actuator 配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"  # 暴露所有端点，生产环境建议只暴露必要的端点
+  endpoint:
+    health:
+      show-details: always
+    metrics:
+      access: none
+    prometheus:
+      access: none
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    fun.wgfun.wgdocument: INFO
+    org.springframework.web: WARN
+    org.hibernate: WARN
+  file:
+    name: logs/wgdocument.log
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 7
+      total-size-cap: 100MB
